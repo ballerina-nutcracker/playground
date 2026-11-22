@@ -320,13 +320,12 @@ func TestWatchEventValidation(t *testing.T) {
 		nil, true, "invalid",
 		map[string]any{"path": 12, "op": "create"},
 		map[string]any{"path": "/work/file", "op": "unknown"},
-		map[string]any{"error": "directory removed"},
 	} {
 		if _, err := watchEventFromJS(js.ValueOf(value)); err == nil {
-			t.Fatalf("accepted invalid/error event: %v", value)
+			t.Fatalf("accepted invalid event: %v", value)
 		}
 		if _, err := watchEventsFromJS([]js.Value{js.ValueOf([]any{value})}); err == nil {
-			t.Fatalf("accepted a batch containing invalid/error event: %v", value)
+			t.Fatalf("accepted a batch containing invalid event: %v", value)
 		}
 	}
 	for _, args := range [][]js.Value{

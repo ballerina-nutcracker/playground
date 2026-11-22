@@ -129,9 +129,6 @@ func watchEventFromJS(value js.Value) (pal.WatchEvent, error) {
 	if value.Type() != js.TypeObject || value.IsNull() {
 		return pal.WatchEvent{}, errors.New("invalid directory watch event")
 	}
-	if message := value.Get("error"); message.Type() == js.TypeString {
-		return pal.WatchEvent{}, errors.New(message.String())
-	}
 	path, op := value.Get("path"), value.Get("op")
 	if path.Type() != js.TypeString || op.Type() != js.TypeString {
 		return pal.WatchEvent{}, errors.New("invalid directory watch event")

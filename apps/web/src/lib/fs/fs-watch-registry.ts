@@ -1,8 +1,6 @@
 import { dirname } from "@/lib/fs/core/path-utils";
 
-export type FSWatchEvent =
-	| { path: string; op: "create" | "modify" | "delete" }
-	| { error: string };
+export type FSWatchEvent = { path: string; op: "create" | "modify" | "delete" };
 
 export type FSWatchCallback = (
 	events: readonly FSWatchEvent[],
@@ -58,7 +56,7 @@ export class FSWatchRegistry {
 		return id;
 	}
 
-	publish(event: Exclude<FSWatchEvent, { error: string }>): void {
+	publish(event: FSWatchEvent): void {
 		for (const subscription of this.subscriptions.values()) {
 			if (!subscription.active || !subscription.accepting) continue;
 			if (event.op === "delete" && event.path === subscription.path) {

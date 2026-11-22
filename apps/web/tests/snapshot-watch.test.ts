@@ -180,9 +180,7 @@ test("watch callbacks can write without blocking the mutation or other listeners
 	const fs = await snapshot();
 	const log = recorder();
 	await fs.watch("/work", false, async (events) => {
-		if (
-			events.some((event) => "path" in event && event.path === "/work/first")
-		) {
+		if (events.some((event) => event.path === "/work/first")) {
 			await fs.writeFile("/work/second", "from callback");
 		}
 	});

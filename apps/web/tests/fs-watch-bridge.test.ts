@@ -30,7 +30,7 @@ test("watch callbacks cross Comlink and can call back into the filesystem", asyn
 		const id = await connected.fs.watch("/work", true, async (batch) => {
 			for (const event of batch) {
 				events.push(event);
-				if ("path" in event && event.path === "/work/first") {
+				if (event.path === "/work/first") {
 					await connected.fs.writeFile("/work/second", "from callback");
 				} else {
 					ready.resolve();
