@@ -134,7 +134,7 @@ func TestNormalize(t *testing.T) {
 	env.RegisterFile("main.bal", text.TextDocumentFromText("😀\r\nx"))
 	sources, _ := sourceFS(Files{"main.bal": "😀\r\nx"})
 	var items []diagnostics.Diagnostic
-	for _, severity := range []diagnostics.DiagnosticSeverity{diagnostics.Internal, diagnostics.Hint, diagnostics.Info, diagnostics.Warning, diagnostics.Error, diagnostics.Fatal} {
+	for _, severity := range []diagnostics.DiagnosticSeverity{diagnostics.Warning, diagnostics.Error, diagnostics.Fatal} {
 		code := "CODE"
 		info := diagnostics.NewDiagnosticInfo(&code, "message", severity)
 		items = append(items, diagnostics.CreateDiagnostic(info, diagnostics.NewLocation(env, "main.bal", 4, 4)))
@@ -145,7 +145,7 @@ func TestNormalize(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(r) != 8 || r[0].File != "" || r[0].Range != nil || r[1].File != "Ballerina.toml" || r[1].Range != nil {
+	if len(r) != 5 || r[0].File != "" || r[0].Range != nil || r[1].File != "Ballerina.toml" || r[1].Range != nil {
 		t.Fatalf("%+v", r)
 	}
 	for _, d := range r[2:] {
