@@ -8,5 +8,10 @@ packages/*/dist
 
 test-results/
 playwright-report/
+.playwright-cli/
 
 .DS_Store
+
+packages/browser-workspace/src/generated/
+
+.pr-media/
