@@ -53,6 +53,9 @@ async function main() {
 		'import ballerina/io;\n\npublic function main() {\n    io:println("Hello, World!");\n}\n';
 	const http =
 		'import ballerina/http;\n\nservice / on new http:Listener(9090) {\n    resource function get hello() returns string {\n        return "Hello";\n    }\n}\n';
+	// Regression (#167): importing http alongside io used to report io as an unknown import.
+	const httpIo =
+		'import ballerina/http;\nimport ballerina/io;\n\npublic function main() returns error? {\n    http:Client c = check new ("http://localhost:9090");\n    io:println(c is http:Client);\n}\n';
 	await updateLanguageServerFiles([
 		{ path: "standalone/main.bal", isDir: false, content: hello },
 		{ path: "package/main.bal", isDir: false, content: hello },
@@ -63,11 +66,13 @@ async function main() {
 				'[package]\norg = "browser"\nname = "stdio"\nversion = "0.1.0"\n',
 		},
 		{ path: "listener/main.bal", isDir: false, content: http },
+		{ path: "http-io/main.bal", isDir: false, content: httpIo },
 	]);
 	for (const [name, source] of [
 		["standalone", hello],
 		["package", hello],
 		["listener", http],
+		["http-io", httpIo],
 	]) {
 		const uri = `file:///workspace/${name}/main.bal`;
 		await send({
@@ -88,7 +93,7 @@ async function main() {
 				m.params.version === 1,
 		);
 		assert.equal(initial.params.diagnostics.length, 0, JSON.stringify(initial));
-		if (name === "listener") continue;
+		if (source !== hello) continue;
 		const broken = hello.replace('"Hello, World!"', "missingStdlibArgument");
 		await send({
 			method: "textDocument/didChange",
@@ -137,7 +142,7 @@ async function main() {
 	await send({ method: "exit" });
 	clearTimeout(timeout);
 	console.log(
-		"WASM stdlib smoke passed: standalone/package io, real undefined argument, correction, http listener",
+		"WASM stdlib smoke passed: standalone/package io, real undefined argument, correction, http listener, http with io",
 	);
 	process.exit(0);
 }

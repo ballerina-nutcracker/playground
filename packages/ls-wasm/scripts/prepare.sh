@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # This checkout is a build cache, not the compiler/runtime submodule.
-revision=e64ff12f6e1e947ed7a473363507f34bf16a6eb0
+revision=fd83cb251144f3ea2405537512a19d24b61bbd87
 if [[ ! -d .upstream/.git ]]; then
   git init -q .upstream
   git -C .upstream remote add origin https://github.com/ballerina-nutcracker/ballerina.git

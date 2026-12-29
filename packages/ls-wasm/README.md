@@ -11,7 +11,7 @@ bun run --filter @playground/ls-wasm build
 bun run --filter @playground/ls-wasm test
 ```
 
-The build fetches `https://github.com/ballerina-nutcracker/ballerina.git` at **`e64ff12f6e1e947ed7a473363507f34bf16a6eb0`** (`main`) into the ignored `.upstream/` build cache. Module replacements are relative to that cache; neither the sibling developer checkout nor machine-specific paths are used. Go **1.27.1** is selected explicitly (Go may download this toolchain). Dependencies are recorded in `go.mod` and `go.sum`.
+The build fetches `https://github.com/ballerina-nutcracker/ballerina.git` at **`fd83cb251144f3ea2405537512a19d24b61bbd87`** (`main`) into the ignored `.upstream/` build cache. Module replacements are relative to that cache; neither the sibling developer checkout nor machine-specific paths are used. Go **1.27.1** is selected explicitly (Go may download this toolchain). Dependencies are recorded in `go.mod` and `go.sum`.
 
 The pinned revision is built unmodified. Preparation fails if the cache has local changes. Remove `.upstream/` to recreate the cache. No sibling source is modified.
 
@@ -37,7 +37,7 @@ Outputs:
 - `dist/ballerina-ls.wasm`
 - `dist/wasm_exec.js`, copied from **the same Go toolchain** that built the artifact
 
-The prototype's language-analysis/compiler revision differs from `packages/wasm`'s program runner. Align revisions before release. The artifact is approximately 33 MiB uncompressed. Tests include native race-enabled filesystem/framing tests, the upstream compiler/server native race-enabled suites, the filesystem/framing tests under JS/WASM, and a Node smoke test of the shipped artifact covering readiness, initialization capabilities, per-file/versioned diagnostics, Unicode positions, unsaved completion, full/ranged changes, rapid unique-labelled revisions, close-clear ordering, and shutdown. A second artifact smoke test verifies standalone and package Hello World with `ballerina/io`, genuine undefined io-call arguments and correction, and a real `http:Listener` service.
+By default, the language server and `packages/wasm`'s program runner are pinned to the same upstream revision (`fd83cb251144`). The artifact is approximately 33 MiB uncompressed. Tests include native race-enabled filesystem/framing tests, the upstream compiler/server native race-enabled suites, the filesystem/framing tests under JS/WASM, and a Node smoke test of the shipped artifact covering readiness, initialization capabilities, per-file/versioned diagnostics, Unicode positions, unsaved completion, full/ranged changes, rapid unique-labelled revisions, close-clear ordering, and shutdown. A second artifact smoke test verifies standalone and package Hello World with `ballerina/io`, genuine undefined io-call arguments and correction, and a real `http:Listener` service.
 
 ## JavaScript worker interface
 

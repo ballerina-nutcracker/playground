@@ -9,9 +9,9 @@ import (
 	"path"
 	"slices"
 	"strings"
+	"testing/fstest"
 	"unicode/utf8"
 
-	"github.com/ballerina-nutcracker/ballerina/common/bfs"
 	"github.com/ballerina-nutcracker/ballerina/common/tomlparser"
 	"github.com/ballerina-nutcracker/ballerina/lib/langlibs"
 	"github.com/ballerina-nutcracker/ballerina/lib/stdlibs"
@@ -107,6 +107,15 @@ func Check(files Files) (result Result, err error) {
 	return result, err
 }
 
+// writeFile adds a file to an in-memory source tree; parent directories are implied.
+func writeFile(fsys fstest.MapFS, name string, data []byte) error {
+	if !fs.ValidPath(name) {
+		return &fs.PathError{Op: "writefile", Path: name, Err: fs.ErrInvalid}
+	}
+	fsys[name] = &fstest.MapFile{Data: data, Mode: 0o644}
+	return nil
+}
+
 // Hide the mutable adapter's methods from compiler consumers.
 type readOnly struct{ fs.FS }
 
@@ -122,7 +131,7 @@ func (r readOnly) Open(name string) (fs.File, error) {
 }
 
 func sourceFS(files Files) (fs.FS, error) {
-	mem := bfs.NewMemFS()
+	mem := fstest.MapFS{}
 	for name := range files {
 		if !fs.ValidPath(name) || name == "." || strings.ContainsAny(name, "\\:\x00") || strings.IndexFunc(name, func(r rune) bool { return r < 32 }) >= 0 {
 			return nil, fmt.Errorf("invalid source path %q", name)
@@ -134,7 +143,7 @@ func sourceFS(files Files) (fs.FS, error) {
 		}
 	}
 	for name, content := range files {
-		if err := mem.WriteFile(name, []byte(content), 0o644); err != nil {
+		if err := writeFile(mem, name, []byte(content)); err != nil {
 			return nil, err
 		}
 	}
@@ -143,9 +152,9 @@ func sourceFS(files Files) (fs.FS, error) {
 
 // Build exact registered identities for bundled documents, never workspace aliases.
 func diagnosticSources(files Files) (fs.FS, error) {
-	mem := bfs.NewMemFS()
+	mem := fstest.MapFS{}
 	for name, content := range files {
-		if err := mem.WriteFile(name, []byte(content), 0o644); err != nil {
+		if err := writeFile(mem, name, []byte(content)); err != nil {
 			return nil, err
 		}
 	}
@@ -172,7 +181,7 @@ func diagnosticSources(files Files) (fs.FS, error) {
 				return err
 			}
 			key := parts[0] + "/" + module + "/" + parts[2] + "::" + file
-			return mem.WriteFile(key, content, 0o644)
+			return writeFile(mem, key, content)
 		})
 		if err != nil {
 			return nil, err
